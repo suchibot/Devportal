@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Discord Authentication</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0e0e10;
+      font-family: 'Inter', sans-serif;
+      padding: 20px;
+      background-image: radial-gradient(circle at 20% 50%, #1a1a2e 0%, #0e0e10 70%);
+    }
+    .card {
+      background: rgba(30, 31, 34, 0.85);
+      backdrop-filter: blur(16px);
+      padding: 48px 40px;
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
+      text-align: center;
+      max-width: 480px;
+      width: 100%;
+    }
+    .icon { font-size: 2.8rem; margin-bottom: 12px; display: block; }
+    h1 { color: #ffffff; font-weight: 600; font-size: 1.8rem; margin-bottom: 6px; }
+    .subtitle { color: #b5bac1; font-size: 0.95rem; margin-bottom: 28px; }
+    .code-box {
+      background: #111214;
+      padding: 18px 16px;
+      border-radius: 14px;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #ffffff;
+      border: 1px solid rgba(88, 101, 242, 0.3);
+      box-shadow: 0 0 30px rgba(88, 101, 242, 0.08);
+      margin: 16px 0 22px 0;
+      word-break: break-all;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-copy {
+      background: #5865f2;
+      border: none;
+      color: white;
+      padding: 14px 32px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 8px 24px rgba(88, 101, 242, 0.25);
+      width: 100%;
+      font-family: 'Inter', sans-serif;
+    }
+    .btn-copy:active { transform: scale(0.97); }
+    .instructions { color: #b5bac1; font-size: 0.85rem; margin-top: 18px; }
+    .instructions code { background: #1e1f22; padding: 4px 10px; border-radius: 6px; color: #dbdee1; }
+    .footer { color: #6d7078; font-size: 0.75rem; margin-top: 22px; }
+    @media (max-width: 480px) { .card { padding: 32px 20px; } h1 { font-size: 1.5rem; } }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <span class="icon">🔐</span>
+    <h1>Authentication Required</h1>
+    <p class="subtitle">Verify your Discord account to continue.</p>
+    <div class="code-box" id="authCode">Loading your code...</div>
+    <button class="btn-copy" onclick="copyCode()">📋 Copy Code</button>
+    <p class="instructions">Paste this in Discord with <code>!auth</code></p>
+    <p class="footer">⏳ Token expires in 10 minutes</p>
+  </div>
+
+  <script>
+    // Grab code from the URL (e.g., ?code=abc123)
+    const urlParams = new URLSearchParams(window.location.search);
+    const userCode = urlParams.get('code');
+    const display = document.getElementById('authCode');
+
+    if (userCode) {
+      display.textContent = userCode;
+    } else {
+      display.textContent = 'No code found. Re-authenticate.';
+      display.style.color = '#f23b3b';
+    }
+
+    function copyCode() {
+      const text = display.textContent;
+      if (text.includes('No code')) { alert('No valid code.'); return; }
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.querySelector('.btn-copy');
+        btn.textContent = '✅ Copied!';
+        btn.style.background = '#3ba55d';
+        setTimeout(() => { btn.textContent = '📋 Copy Code'; btn.style.background = '#5865f2'; }, 2000);
+      }).catch(() => alert('Select the text and copy manually.'));
+    }
+  </script>
+</body>
+</html>
